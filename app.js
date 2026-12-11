@@ -93,7 +93,16 @@ function tarjeta(r, fuentes) {
 
 const peso = (r) => (r.estado === "propuesta" ? 3 : { alerta: 2, pendiente: 1 }[r.tipo] ?? 0);
 
+function pintarSemaforo() {
+  const alertas = estado.recuerdos.filter((r) => r.tipo === "alerta" && r.estado === "vigente");
+  const lugares = [...new Set(alertas.map((r) => r.lugar).filter(Boolean))].join(", ");
+  $("semaforo").className = alertas.length ? "rojo" : "";
+  $("semaforo").replaceChildren(nodo("b", "", alertas.length ? "NO ENTRAR" : "SIN ALERTAS REPORTADAS"),
+    nodo("span", "", alertas.length ? lugares || "Hay peligro reportado" : "Espera a Protección Civil antes de entrar"));
+}
+
 function pintar() {
+  pintarSemaforo();
   const turno = estado.turnos[0];
   const pensando = ocupado || (turno && !turno.cerrado && Date.now() - Date.parse(turno.creado) < 90000);
   $("orbe").classList.toggle("pensando", Boolean(pensando));
@@ -102,7 +111,7 @@ function pintar() {
     $("respuesta").textContent = turno.respuesta ?? (pensando ? "Déjame ver…" : "No pude contestar. Inténtalo otra vez.");
   } else {
     $("dijo").textContent = "";
-    $("respuesta").textContent = "Dime qué dejas pendiente, o toca Recibir turno.";
+    $("respuesta").textContent = "Toca el micrófono y di qué ves.";
   }
   const fuentes = turno?.fuentes ?? [];
   $("fuentes").replaceChildren(...fuentes.map((id) => estado.recuerdos.find((r) => r.id === id)).filter(Boolean)
@@ -111,7 +120,7 @@ function pintar() {
     peso(b) - peso(a) || b.id - a.id);
   $("cuenta").textContent = orden.length ? `(${orden.length})` : "";
   $("lista").replaceChildren(...(orden.length ? orden.map((r) => tarjeta(r, fuentes))
-    : [nodo("p", "vacio", "Todavía nada. Prueba con: «No usen la máquina 3, tira aceite».")]));
+    : [nodo("p", "vacio", "Todavía nada. Prueba con: «Huele a gas en el piso 2».")]));
 }
 
 function decirEnVoz(turno) {
@@ -279,7 +288,7 @@ function invitar() {
 }
 $("recibir").onclick = () => {
   if (ocupado) return;
-  $("texto").value = "¿Qué necesito saber para recibir el turno?";
+  $("texto").value = "¿Puedo entrar al edificio?";
   enviar();
 };
 if (window.SALA.clave) {   // app de escritorio: no pide clave
