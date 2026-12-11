@@ -19,6 +19,7 @@ let estado = { recuerdos: [], turnos: [] };
 let ocupado = false;
 let leido = null;      // último turno ya dicho en voz alta
 let firma = "";
+const vistas = new Set();
 
 async function pedir(cuerpo) {
   let r;
@@ -49,9 +50,10 @@ const nodo = (etiqueta, clase, texto) => {
 
 function tarjeta(r, fuentes) {
   const t = nodo("article", `tarjeta ${r.tipo}`);
+  if (!vistas.has(r.id)) t.classList.add("nueva");   // solo se anima lo recién llegado
   if (r.estado === "propuesta") {
     t.classList.add("propuesta");
-    t.append(nodo("p", "ojo", "Contradice lo anotado"));
+    t.append(nodo("p", "ojo", "Contradice un reporte"));
   }
   if (fuentes.includes(r.id)) t.classList.add("fuente");
   t.append(nodo("p", "que", r.texto));
@@ -63,7 +65,7 @@ function tarjeta(r, fuentes) {
       t.append(nodo("p", "antes", `Sigue anotado: ${previo.texto}`));
     }
     const a = nodo("div", "acciones");
-    for (const [texto, aceptar, clase] of [["Cambiarlo", true, "principal"], ["Dejar el anterior", false, ""]]) {
+    for (const [texto, aceptar, clase] of [["Dejar la alerta", false, "principal"], ["Sí, ya se resolvió", true, ""]]) {
       const b = nodo("button", clase, texto);
       b.onclick = async () => {
         a.querySelectorAll("button").forEach((x) => { x.disabled = true; });
@@ -96,7 +98,8 @@ const peso = (r) => (r.estado === "propuesta" ? 3 : { alerta: 2, pendiente: 1 }[
 function pintarSemaforo() {
   const alertas = estado.recuerdos.filter((r) => r.tipo === "alerta" && r.estado === "vigente");
   const lugares = [...new Set(alertas.map((r) => r.lugar).filter(Boolean))].join(", ");
-  $("semaforo").className = alertas.length ? "rojo" : "";
+  const clase = alertas.length ? "rojo" : "";
+  if ($("semaforo").className !== clase) $("semaforo").className = clase;
   $("semaforo").replaceChildren(nodo("b", "", alertas.length ? "NO ENTRAR" : "SIN ALERTAS REPORTADAS"),
     nodo("span", "", alertas.length ? lugares || "Hay peligro reportado" : "Espera a Protección Civil antes de entrar"));
 }
@@ -121,6 +124,7 @@ function pintar() {
   $("cuenta").textContent = orden.length ? `(${orden.length})` : "";
   $("lista").replaceChildren(...(orden.length ? orden.map((r) => tarjeta(r, fuentes))
     : [nodo("p", "vacio", "Todavía nada. Prueba con: «Huele a gas en el piso 2».")]));
+  estado.recuerdos.forEach((r) => vistas.add(r.id));
 }
 
 function decirEnVoz(turno) {
