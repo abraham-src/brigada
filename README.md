@@ -62,7 +62,7 @@ npm run pruebas
 
 ## Origen
 
-Parte de un prototipo propio de memoria de equipo por voz. Se programó con ayuda de Claude Code. El código QR usa
+Se programó durante Supabase Builder Day (10 de diciembre de 2026) con ayuda de Claude Code. El código QR usa
 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).
 
 ## Importante

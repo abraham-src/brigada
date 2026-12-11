@@ -1,4 +1,4 @@
--- Relevo. Una "sala" es la bitácora de un negocio o área. Todo está cerrado con RLS sin políticas: con la llave pública no se lee ni se escribe nada.
+-- Brigada. Una "sala" es un edificio. Todo está cerrado con RLS sin políticas: con la llave pública no se lee ni se escribe nada.
 -- Solo entra la Edge Function "sala", que antes comprueba el código de la sala (aquí solo vive su huella).
 
 create table if not exists public.salas (
