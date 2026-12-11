@@ -42,7 +42,7 @@ input::placeholder { color: var(--suave); }
 .entrada form { gap: 16px; margin-top: 8px; }
 
 #sala {
-  display: grid; grid-template: auto 1fr / minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 40px;
+  display: grid; grid-template: auto auto 1fr / minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 40px;
   height: 100dvh; padding: 0 32px;
 }
 header {
@@ -109,3 +109,14 @@ dialog p { color: var(--suave); }
   nav button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .orbe { animation: none !important; } }
+
+#semaforo {
+  grid-column: 1 / -1; margin-top: 16px; padding: 14px 22px; border-radius: 14px; background: var(--ambar); color: #2b1a00;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 20px; font-size: 1.2rem;
+}
+#semaforo b { font-size: clamp(1.6rem, 3.6vw, 2.8rem); line-height: 1.1; }
+#semaforo.rojo { background: #d92d20; color: #fff; }
+.charla .orbe { width: 72px; }
+#micro { width: 64px; min-height: 64px; background: var(--cian); color: #04222a; }
+#texto, #enviar { min-height: 64px; }
+#recibir { min-height: 56px; font-size: 1.15rem; }

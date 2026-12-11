@@ -1,13 +1,13 @@
-# Relevo
+# Brigada
 
-**Que nada se pierda en el cambio de turno.** Quien sale dicta lo que dejó pendiente. Quien entra toca *Recibir
-turno* o pregunta, y Relevo contesta diciendo quién lo anotó.
+**¿Tembló? Reporta tu edificio hablando.** Para brigadistas de edificios de la Ciudad de México: dictan lo que ven,
+y la pantalla muestra en grande dónde no entrar.
 
-Si alguien contradice algo ya anotado, Relevo avisa antes de cambiarlo:
+Si alguien contradice un peligro reportado, Brigada avisa antes de cambiarlo:
 
-> **Ana, turno de la mañana:** No usen la máquina 3, está tirando aceite.
-> **Mario, turno de la tarde:** Ya pueden usar la máquina 3.
-> **Relevo:** Ojo, eso cambia lo que dijo Ana: «No usen la máquina 3, está tirando aceite». ¿Lo cambio?
+> **Ana:** Huele a gas en el piso 2, que nadie entre.
+> **Mario:** Ya pueden entrar al piso 2.
+> **Brigada:** Ojo, eso cambia lo que dijo Ana: «Huele a gas en el piso 2, que nadie entre». ¿Lo cambio?
 
 Es una app de escritorio para Windows. El celular es opcional.
 
@@ -16,17 +16,17 @@ Es una app de escritorio para Windows. El celular es opcional.
 Necesita Windows, Microsoft Edge, [Node.js](https://nodejs.org) 22 o más nuevo, y una clave gratis de
 [Groq](https://console.groq.com) en la variable `GROQ_API_KEY`.
 
-1. Corre `instalar.cmd` (una vez). Crea `Relevo.exe`.
-2. Abre `Relevo.exe`, escribe el nombre del negocio o área y empieza a dictar.
+1. Corre `instalar.cmd` (una vez). Crea `Brigada.exe`.
+2. Abre `Brigada.exe`, escribe el nombre del edificio y empieza a dictar.
 
 Sin internet puede contestar con un modelo en la misma computadora: instala [Ollama](https://ollama.com) y
 descarga `qwen3.5:4b`.
 
 ## Documentos
 
-- [Documentación del proyecto](docs/Relevo_documentacion.pdf): problema, arquitectura, base de datos y seguridad.
-- [Plan de negocio](docs/Relevo_plan_de_negocio.pdf)
-- [Presentación](docs/Relevo_presentacion.pptx)
+- [Documentación del proyecto](docs/Brigada_documentacion.pdf): problema, arquitectura, base de datos y seguridad.
+- [Plan de negocio](docs/Brigada_plan_de_negocio.pdf)
+- [Presentación](docs/Brigada_presentacion.pptx)
 
 ## Cómo está hecho
 
@@ -50,8 +50,8 @@ npx supabase secrets set GROQ_API_KEY=... SALA_CLAVE_CREAR=...
 npx supabase functions deploy sala
 ```
 
-Luego pon la dirección del proyecto en `web/config.js`. Relevo usará Supabase en lugar del archivo local. Con
-`Relevo.exe --local` vuelve a guardar en la computadora.
+Luego pon la dirección del proyecto en `web/config.js`. Brigada usará Supabase en lugar del archivo local. Con
+`Brigada.exe --local` vuelve a guardar en la computadora.
 
 ## Pruebas
 
@@ -64,3 +64,7 @@ npm run pruebas
 
 Parte de un prototipo propio de memoria de equipo por voz. Se programó con ayuda de Claude Code. El código QR usa
 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).
+
+## Importante
+
+No sustituye al 911, a Protección Civil ni la revisión de un especialista. Nunca indica que un edificio es seguro.

@@ -1,4 +1,4 @@
-﻿// La app de escritorio de Relevo: arranca el servidor local (sin consola), abre su propia ventana y, al
+﻿// La app de escritorio de Brigada: arranca el servidor local (sin consola), abre su propia ventana y, al
 // cerrarla, apaga todo. Usa Edge en modo app porque trae el dictado por voz. Se compila con instalar.cmd.
 using System;
 using System.Diagnostics;
@@ -7,7 +7,7 @@ using System.Net;
 using System.Threading;
 using System.Windows.Forms;
 
-static class Relevo
+static class Brigada
 {
     const string Url = "http://127.0.0.1:8790/";
 
@@ -36,12 +36,12 @@ static class Relevo
     static void Main(string[] args)
     {
         bool primera;
-        using (new Mutex(true, "RelevoEscritorio", out primera))
+        using (new Mutex(true, "BrigadaEscritorio", out primera))
         {
             if (!primera) return;
             var carpeta = AppDomain.CurrentDomain.BaseDirectory;
             var edge = Edge();
-            if (edge == null) { MessageBox.Show("Relevo necesita Microsoft Edge.", "Relevo"); return; }
+            if (edge == null) { MessageBox.Show("Brigada necesita Microsoft Edge.", "Brigada"); return; }
             Process servidor = null;
             try
             {
@@ -57,7 +57,7 @@ static class Relevo
                         Thread.Sleep(250);
                     }
                 }
-                var perfil = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Relevo");
+                var perfil = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Brigada");
                 var ventana = Process.Start(new ProcessStartInfo(edge,
                     "--app=" + Url + " --user-data-dir=\"" + perfil + "\" --window-size=1280,800 --no-first-run --no-default-browser-check")
                 { UseShellExecute = false });
@@ -65,7 +65,7 @@ static class Relevo
             }
             catch (Exception e)
             {
-                MessageBox.Show("No pude abrir Relevo. Revisa que Node.js esté instalado.\n\n" + e.Message, "Relevo");
+                MessageBox.Show("No pude abrir Brigada. Revisa que Node.js esté instalado.\n\n" + e.Message, "Brigada");
             }
             finally
             {

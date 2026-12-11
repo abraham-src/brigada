@@ -131,7 +131,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const db = baseLocal(process.env.SALA_DATOS ?? join(AQUI, "datos.json"));
   crearServidor({ db, ia: crearIA(modelos), claveCrear, enlace: ip ? `http://${ip}:${puerto}/` : "", nube: supabase })
     .listen(puerto, red ? "0.0.0.0" : "127.0.0.1", () => {
-      console.log(`Relevo: http://127.0.0.1:${puerto}${ip ? `   celulares: http://${ip}:${puerto}` : ""}`);
+      console.log(`Brigada: http://127.0.0.1:${puerto}${ip ? `   celulares: http://${ip}:${puerto}` : ""}`);
       console.log(`Clave de organizador para abrir bitácoras: ${claveCrear}`);
       console.log(supabase ? "Datos: Supabase" : "Datos: esta computadora");
       console.log(`Modelos: ${modelos.map((m) => m.modelo).join(" → ")}`);

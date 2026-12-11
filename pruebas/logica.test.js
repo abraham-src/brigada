@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { atender, Aviso, crearIA, elegirContexto, revisar } from "../supabase/functions/sala/logica.js";
+import { atender, Aviso, crearIA, elegirContexto, permisoPeligroso, revisar } from "../supabase/functions/sala/logica.js";
 import { baseLocal, crearServidor } from "../local/servidor.js";
 
 const hoy = () => "jueves";
@@ -129,4 +129,13 @@ test("el servidor no entrega archivos fuera de web", async (t) => {
   const u = `http://127.0.0.1:${s.address().port}`;
   assert.equal((await fetch(`${u}/..%2fpackage.json`)).status, 404);
   assert.equal((await fetch(`${u}/functions/v1/sala`, { method: "POST", body: "{" })).status, 400);
+});
+
+test("nadie da permiso de entrar sin confirmar si hay una alerta", () => {
+  const gas = { id: 1, tipo: "alerta", estado: "vigente", texto: "Huele a gas", lugar: "Piso 2" };
+  for (const t of ["Ya pueden entrar al piso 2", "Ya pueden entrar", "El piso 2 ya es seguro", "Ya se puede pasar al piso 2", "Ya no hay gas"])
+    assert.equal(permisoPeligroso(t, [gas])?.id, 1, t);
+  for (const t of ["¿Puedo entrar al piso 2?", "Que nadie entre al piso 2", "No pueden subir al piso 2", "La escalera norte está despejada", "Ya pueden entrar al piso 5"])
+    assert.equal(permisoPeligroso(t, [gas]), null, t);
+  assert.equal(permisoPeligroso("Ya pueden entrar", []), null);
 });
