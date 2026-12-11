@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#071319">
-<title>Jarvis Sala</title>
+<title>Relevo</title>
 <link rel="icon" href="icono.svg">
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -13,12 +13,12 @@
 
 <main id="entrada" class="entrada" hidden>
   <div class="orbe" aria-hidden="true"></div>
-  <h1>La memoria de tu equipo, hablando</h1>
-  <p>Escanea el QR de tu sala para entrar. Si organizas, abre una aquí.</p>
+  <h1>Que nada se pierda en el cambio de turno</h1>
+  <p>Dicta lo que dejas pendiente. Quien entra pregunta y Relevo contesta.</p>
   <form id="crear">
-    <label>Nombre de la sala <input name="nombre" maxlength="60" required autocomplete="off"></label>
-    <label>Clave de organizador <input name="clave" type="password" required autocomplete="off"></label>
-    <button class="principal">Abrir sala</button>
+    <label>Negocio o área <input name="nombre" maxlength="60" required autocomplete="off"></label>
+    <label id="pide-clave">Clave de organizador <input name="clave" type="password" required autocomplete="off"></label>
+    <button class="principal">Abrir bitácora</button>
     <p class="error" role="alert"></p>
   </form>
 </main>
@@ -28,7 +28,7 @@
     <div class="marca"><span class="punto" id="conexion" title="Conectado"></span><b id="nombre-sala"></b></div>
     <nav>
       <button id="altavoz" aria-pressed="false">Voz apagada</button>
-      <button id="invitar">Invitar</button>
+      <button id="invitar">Conectar celular</button>
       <button id="salir">Salir</button>
     </nav>
   </header>
@@ -46,15 +46,16 @@
         <button type="button" id="micro" aria-label="Hablar" hidden>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
         </button>
-        <input id="texto" aria-label="Qué quieres decir" placeholder="Acuerdo o pregunta" maxlength="400" autocomplete="off">
+        <input id="texto" aria-label="Qué quieres decir" placeholder="Reporta o pregunta" maxlength="400" autocomplete="off">
         <button class="principal" id="enviar">Enviar</button>
       </div>
       <p class="error" id="error" role="alert"></p>
+      <button type="button" id="recibir">Recibir turno</button>
     </form>
   </section>
 
   <section class="memoria">
-    <h2>Lo que sabe el equipo <span id="cuenta"></span></h2>
+    <h2>Bitácora del turno <span id="cuenta"></span></h2>
     <div id="lista"></div>
   </section>
 </div>
@@ -62,7 +63,7 @@
 <dialog id="qr">
   <h2>Entra desde tu celular</h2>
   <div id="qr-img"></div>
-  <p>Quien tenga este código puede leer y escribir en la sala.</p>
+  <p>Quien tenga este código puede leer y escribir en la bitácora.</p>
   <div class="acciones"><button id="copiar">Copiar enlace</button><button class="principal" id="cerrar-qr">Listo</button></div>
 </dialog>
 

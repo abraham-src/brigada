@@ -72,7 +72,11 @@ nav { display: flex; gap: 8px; }
 .memoria h2 span { color: var(--suave); font-weight: 400; }
 #lista { display: grid; gap: 10px; }
 .tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; }
-.tarjeta.fuente { border-color: var(--cian); }
+.tarjeta.alerta { border-left: 5px solid var(--rojo); }
+.tarjeta.pendiente { border-left: 5px solid var(--cian); }
+.tarjeta .hecho { margin-top: 12px; }
+#recibir { border-color: var(--cian); color: var(--cian); font-weight: 600; }
+.tarjeta.fuente { outline: 2px solid var(--cian); }
 .tarjeta.propuesta { border-color: var(--ambar); }
 .tarjeta .que { font-size: 1.08rem; overflow-wrap: anywhere; }
 .tarjeta .meta { color: var(--suave); font-size: .9rem; margin-top: 6px; }
