@@ -16,17 +16,23 @@ test("la base: permisos, contradicciones y límite", async () => {
   const sala = await uno("insert into salas (nombre, huella) values ('A','h') returning id");
   const otra = await uno("insert into salas (nombre, huella) values ('B','i') returning id");
   const guardar = async (s, n) => (await uno("select sala_guardar($1,'Ana',$2)", [s, n]))[0];
-  const a = await guardar(sala, [{ tipo: "decision", texto: "149", responsable: null, contradice: null }]);
-  const b = await guardar(sala, [{ tipo: "decision", texto: "99", responsable: null, contradice: a.id }]);
+  const a = await guardar(sala, [{ tipo: "aviso", texto: "149", responsable: null, contradice: null }]);
+  const b = await guardar(sala, [{ tipo: "aviso", texto: "99", responsable: null, contradice: a.id }]);
   assert.deepEqual([a.estado, b.estado], ["vigente", "propuesta"]);
 
   // desde otra sala no se toca
-  assert.equal((await guardar(otra, [{ tipo: "dato", texto: "x", contradice: a.id }])).contradice, null);
+  assert.equal((await guardar(otra, [{ tipo: "aviso", texto: "x", contradice: a.id }])).contradice, null);
   assert.equal(await uno("select sala_resolver($1,$2,true)", [otra, b.id]), false);
 
   assert.equal(await uno("select sala_resolver($1,$2,true)", [sala, b.id]), true);
   assert.equal(await uno("select sala_resolver($1,$2,false)", [sala, b.id]), false);
   assert.equal(await uno("select estado from recuerdos_sala where id=$1", [a.id]), "reemplazado");
+
+  const p = await guardar(sala, [{ tipo: "pendiente", texto: "filtro", lugar: "Horno" }]);
+  assert.equal(p.lugar, "Horno");
+  assert.equal(await uno("select sala_hecho($1,$2)", [otra, p.id]), false);
+  assert.equal(await uno("select sala_hecho($1,$2)", [sala, p.id]), true);
+  assert.equal(await uno("select sala_hecho($1,$2)", [sala, p.id]), false);
 
   for (let i = 0; i < 20; i++) assert.ok(await uno("select sala_abrir_turno($1,'Ana','x')", [sala]));
   assert.equal(await uno("select sala_abrir_turno($1,'Ana','x')", [sala]), null);

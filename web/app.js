@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const CADA = 2500;   // cada cuánto se revisa si alguien más dijo algo
-const NOMBRE = { decision: "Acuerdo", tarea: "Tarea", dato: "Dato", idea: "Idea" };
+const NOMBRE = { alerta: "Alerta", pendiente: "Pendiente", aviso: "Aviso" };
 
 const guardado = {
   leer: (k) => { try { return localStorage.getItem("sala-" + k) ?? ""; } catch { return ""; } },
@@ -48,19 +48,19 @@ const nodo = (etiqueta, clase, texto) => {
 };
 
 function tarjeta(r, fuentes) {
-  const t = nodo("article", "tarjeta");
+  const t = nodo("article", `tarjeta ${r.tipo}`);
   if (r.estado === "propuesta") {
     t.classList.add("propuesta");
-    t.append(nodo("p", "ojo", "Quiere cambiar un acuerdo"));
+    t.append(nodo("p", "ojo", "Contradice lo anotado"));
   }
   if (fuentes.includes(r.id)) t.classList.add("fuente");
   t.append(nodo("p", "que", r.texto));
-  const meta = [NOMBRE[r.tipo], r.responsable ? `a cargo de ${r.responsable}` : "", `lo dijo ${r.autor}`];
+  const meta = [NOMBRE[r.tipo], r.lugar, r.responsable ? `a cargo de ${r.responsable}` : "", `lo dijo ${r.autor}`];
   t.append(nodo("p", "meta", meta.filter(Boolean).join(", ")));
   if (r.estado === "propuesta") {
     const previo = estado.recuerdos.find((x) => x.id === r.contradice);
     if (previo) {
-      t.append(nodo("p", "antes", `Hoy está acordado: ${previo.texto}`));
+      t.append(nodo("p", "antes", `Sigue anotado: ${previo.texto}`));
     }
     const a = nodo("div", "acciones");
     for (const [texto, aceptar, clase] of [["Cambiarlo", true, "principal"], ["Dejar el anterior", false, ""]]) {
@@ -78,9 +78,20 @@ function tarjeta(r, fuentes) {
       a.append(b);
     }
     t.append(a);
+  } else if (r.tipo !== "aviso") {
+    const b = nodo("button", "hecho", r.tipo === "alerta" ? "Ya se resolvió" : "Hecho");
+    b.onclick = async () => {
+      b.disabled = true;
+      await pedir({ accion: "hecho", codigo, id: r.id }).catch((e) => { $("error").textContent = e.message; });
+      firma = "";
+      refrescar();
+    };
+    t.append(b);
   }
   return t;
 }
+
+const peso = (r) => (r.estado === "propuesta" ? 3 : { alerta: 2, pendiente: 1 }[r.tipo] ?? 0);
 
 function pintar() {
   const turno = estado.turnos[0];
@@ -91,16 +102,16 @@ function pintar() {
     $("respuesta").textContent = turno.respuesta ?? (pensando ? "Déjame ver…" : "No pude contestar. Inténtalo otra vez.");
   } else {
     $("dijo").textContent = "";
-    $("respuesta").textContent = "Dime un acuerdo y lo recuerdo. Pregúntame y te digo quién lo dijo.";
+    $("respuesta").textContent = "Dime qué dejas pendiente, o toca Recibir turno.";
   }
   const fuentes = turno?.fuentes ?? [];
   $("fuentes").replaceChildren(...fuentes.map((id) => estado.recuerdos.find((r) => r.id === id)).filter(Boolean)
     .map((r) => nodo("li", "", `${r.autor} dijo: ${r.texto}`)));
   const orden = [...estado.recuerdos].sort((a, b) =>
-    (b.estado === "propuesta") - (a.estado === "propuesta") || b.id - a.id);
+    peso(b) - peso(a) || b.id - a.id);
   $("cuenta").textContent = orden.length ? `(${orden.length})` : "";
   $("lista").replaceChildren(...(orden.length ? orden.map((r) => tarjeta(r, fuentes))
-    : [nodo("p", "vacio", "Todavía nada. Prueba con: «El plan Pro cuesta 149 pesos».")]));
+    : [nodo("p", "vacio", "Todavía nada. Prueba con: «No usen la máquina 3, tira aceite».")]));
 }
 
 function decirEnVoz(turno) {
@@ -177,11 +188,10 @@ $("crear").onsubmit = async (e) => {
   boton.disabled = true;
   f.querySelector(".error").textContent = "";
   try {
-    const d = await pedir({ accion: "crear", nombre: f.nombre.value, clave: f.clave.value });
+    const d = await pedir({ accion: "crear", nombre: f.nombre.value, clave: window.SALA.clave || f.clave.value });
     codigo = d.codigo;
     f.reset();
     mostrar();
-    invitar();
   } catch (err) {
     f.querySelector(".error").textContent = err.message;
   }
@@ -267,6 +277,16 @@ function invitar() {
   $("copiar").textContent = "Copiar enlace";
   $("qr").showModal();
 }
+$("recibir").onclick = () => {
+  if (ocupado) return;
+  $("texto").value = "¿Qué necesito saber para recibir el turno?";
+  enviar();
+};
+if (window.SALA.clave) {   // app de escritorio: no pide clave
+  $("pide-clave").hidden = true;
+  $("crear").clave.required = false;
+}
+$("invitar").hidden = window.SALA.celular === false;
 $("invitar").onclick = invitar;
 $("cerrar-qr").onclick = () => $("qr").close();
 $("copiar").onclick = async () => {

@@ -3,3 +3,4 @@ local/datos.json*
 .env
 *.log
 supabase/.temp/
+Relevo.exe

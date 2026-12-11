@@ -25,7 +25,7 @@ const db = {
   sala: async (huella: string) => (await rest(`salas?huella=eq.${huella}&select=id,nombre`))[0] ?? null,
   recuerdos: (sala: string) =>
     rest(`recuerdos_sala?sala=eq.${sala}&estado=in.(vigente,propuesta)&order=id.desc&limit=300` +
-      "&select=id,tipo,texto,autor,responsable,contradice,estado,creado"),
+      "&select=id,tipo,texto,lugar,autor,responsable,contradice,estado,creado"),
   turnos: (sala: string) =>
     rest(`turnos_sala?sala=eq.${sala}&order=id.desc&limit=15&select=id,autor,texto,respuesta,fuentes,cerrado,creado`),
   abrirTurno: (sala: string, autor: string, texto: string) =>
@@ -34,6 +34,8 @@ const db = {
     rest(`turnos_sala?id=eq.${id}`, "PATCH", { respuesta, fuentes, cerrado: true }),
   guardar: (sala: string, autor: string, nuevos: unknown[]) =>
     rest("rpc/sala_guardar", "POST", { p_sala: sala, p_autor: autor, p_nuevos: nuevos }),
+  hecho: async (sala: string, id: number) =>
+    Number.isSafeInteger(id) && await rest("rpc/sala_hecho", "POST", { p_sala: sala, p_id: id }),
   resolver: async (sala: string, id: number, aceptar: boolean) =>
     Number.isSafeInteger(id) && await rest("rpc/sala_resolver", "POST", { p_sala: sala, p_id: id, p_aceptar: aceptar }),
 };

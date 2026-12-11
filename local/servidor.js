@@ -55,6 +55,11 @@ export function baseLocal(ruta) {
       d.recuerdos.push(fila);
       return fila;
     })),
+    hecho: async (sala, id) => {
+      const r = d.recuerdos.find((x) => x.id === id && x.sala === sala && x.estado === "vigente" && x.tipo !== "aviso");
+      if (r) r.estado = "hecho";
+      return fin(Boolean(r));
+    },
     resolver: async (sala, id, aceptar) => {
       const r = d.recuerdos.find((x) => x.id === id && x.sala === sala && x.estado === "propuesta");
       if (!r) return false;
@@ -66,7 +71,7 @@ export function baseLocal(ruta) {
   };
 }
 
-export function crearServidor({ db, ia, claveCrear, enlace = "" }) {
+export function crearServidor({ db, ia, claveCrear, enlace = "", nube = false }) {
   const hoy = () => new Date().toLocaleDateString("es-MX", { dateStyle: "full" });
   return createServer(async (req, res) => {
     const json = (estado, d) =>
@@ -87,8 +92,10 @@ export function crearServidor({ db, ia, claveCrear, enlace = "" }) {
         }
         return json(200, await atender(p, { db, ia, claveCrear, hoy }));
       }
-      if (ruta === "/config.js") {   // en la laptop, la página habla con este mismo servidor
-        const c = { api: "/functions/v1/sala", llave: "", enlace };
+      if (ruta === "/config.js" && !nube) {   // sin Supabase, la página habla con este mismo servidor
+        // en esta misma computadora no hace falta escribir la clave de organizador
+        const aqui = req.socket.remoteAddress?.endsWith("127.0.0.1") && /^(127\.0\.0\.1|localhost):/.test(req.headers.host);
+        const c = { api: "/functions/v1/sala", llave: "", enlace, celular: Boolean(enlace), clave: aqui ? claveCrear : "" };
         return res.writeHead(200, { "Content-Type": TIPO[".js"] }).end(`window.SALA = ${JSON.stringify(c)};`);
       }
       const archivo = normalize(join(WEB, ruta === "/" ? "index.html" : decodeURIComponent(ruta)));
@@ -112,6 +119,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const ip = red && Object.values(networkInterfaces()).flat().find((i) => i.family === "IPv4" && !i.internal
     && /^(192\.168|10|172\.(1[6-9]|2\d|3[01]))\./.test(i.address))?.address;
   const claveCrear = process.env.SALA_CLAVE_CREAR ?? codigoNuevo().slice(0, 8);
+  const supabase = !process.argv.includes("--local") && !readFileSync(join(WEB, "config.js"), "utf8").includes("TU-PROYECTO");
   const nube = process.env.GROQ_API_KEY && !process.argv.includes("--sin-internet");
   const modelos = [
     ...(nube ? GROQ(process.env.GROQ_API_KEY) : []),
@@ -121,10 +129,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     },
   ];
   const db = baseLocal(process.env.SALA_DATOS ?? join(AQUI, "datos.json"));
-  crearServidor({ db, ia: crearIA(modelos), claveCrear, enlace: ip ? `http://${ip}:${puerto}/` : "" })
+  crearServidor({ db, ia: crearIA(modelos), claveCrear, enlace: ip ? `http://${ip}:${puerto}/` : "", nube: supabase })
     .listen(puerto, red ? "0.0.0.0" : "127.0.0.1", () => {
-      console.log(`Jarvis Sala: http://127.0.0.1:${puerto}${ip ? `   celulares: http://${ip}:${puerto}` : ""}`);
-      console.log(`Clave de organizador para crear salas: ${claveCrear}`);
+      console.log(`Relevo: http://127.0.0.1:${puerto}${ip ? `   celulares: http://${ip}:${puerto}` : ""}`);
+      console.log(`Clave de organizador para abrir bitácoras: ${claveCrear}`);
+      console.log(supabase ? "Datos: Supabase" : "Datos: esta computadora");
       console.log(`Modelos: ${modelos.map((m) => m.modelo).join(" → ")}`);
     });
 }

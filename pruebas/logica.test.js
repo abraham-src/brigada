@@ -22,9 +22,9 @@ test("una contradicción espera un sí y luego reemplaza", async () => {
     db, hoy,
     ia: async (m, validar) => validar(JSON.stringify(m.length === 1 ? { mismo_tema: true, choca: true } : { accion: "guardar", ...d })),
   });
-  const a = await di("cuesta 149", { recuerdos: [{ tipo: "decision", texto: "El plan cuesta 149" }] });
+  const a = await di("cuesta 149", { recuerdos: [{ tipo: "aviso", texto: "El plan cuesta 149" }] });
   const viejo = a.guardados[0].id;
-  const b = await di("mejor 99", { recuerdos: [{ tipo: "decision", texto: "El plan cuesta 99", contradice: viejo }] });
+  const b = await di("mejor 99", { recuerdos: [{ tipo: "aviso", texto: "El plan cuesta 99", contradice: viejo }] });
   assert.equal(b.guardados[0].estado, "propuesta");
   assert.equal(b.respuesta, "Ojo, eso cambia lo que dijo Ana: «El plan cuesta 149». ¿Lo cambio?");
   const leer = async () => (await atender({ accion: "leer", codigo }, { db })).recuerdos;
@@ -39,14 +39,14 @@ test("no se aceptan fuentes ni contradicciones inventadas", () => {
   const r = revisar('{"accion":"preguntar","respuesta":"Sí","fuentes":[1,99,"1"]}', [{ id: 1 }]);
   assert.deepEqual(r.fuentes, [1]);
   const g = revisar('{"accion":"guardar","recuerdos":[{"tipo":"raro","texto":"x","contradice":7}]}', [{ id: 1 }]);
-  assert.deepEqual([g.nuevos[0].tipo, g.nuevos[0].contradice], ["dato", null]);
+  assert.deepEqual([g.nuevos[0].tipo, g.nuevos[0].contradice], ["aviso", null]);
   assert.throws(() => revisar("hola", []), Aviso);
   assert.throws(() => revisar('{"accion":"preguntar","respuesta":"","fuentes":[1]}', [{ id: 1 }]), Aviso);
 });
 
 test("no anota dos veces lo mismo, pero sí otra cifra", () => {
   const ya = [{ id: 1, texto: "Luis entrega el piloto el 20 de enero", autor: "Ana" }];
-  const con = (texto) => revisar(JSON.stringify({ accion: "guardar", recuerdos: [{ tipo: "tarea", texto }] }), ya);
+  const con = (texto) => revisar(JSON.stringify({ accion: "guardar", recuerdos: [{ tipo: "pendiente", texto }] }), ya);
   assert.equal(con("Luis entrega el piloto el 20 de enero.").respuesta, "Eso ya lo tenía anotado.");
   assert.equal(con("Luis entrega el piloto el 27 de enero").nuevos.length, 1);
 });
@@ -58,7 +58,7 @@ test("segunda revisión: cifras distintas sobre lo mismo", async () => {
     const di = (texto) => atender({ accion: "decir", codigo, autor: "Ana", texto }, {
       db, hoy,
       ia: async (m, validar) => validar(m.length === 1 ? JSON.stringify({ mismo_tema: true, choca: mismo })
-        : JSON.stringify({ accion: "guardar", recuerdos: [{ tipo: "decision", texto }], respuesta: "ok" })),
+        : JSON.stringify({ accion: "guardar", recuerdos: [{ tipo: "aviso", texto }], respuesta: "ok" })),
     });
     await di("El plan Pro cuesta 149 pesos al mes");
     assert.equal((await di("El plan Pro cuesta 99 pesos al mes")).guardados[0].estado, mismo ? "propuesta" : "vigente");
@@ -69,11 +69,22 @@ test("una sala no ve lo de otra", async () => {
   const db = baseLocal();
   const a = await sala(db);
   const b = await sala(db);
-  const ia = responde({ accion: "guardar", recuerdos: [{ tipo: "dato", texto: "secreto" }] });
+  const ia = responde({ accion: "guardar", recuerdos: [{ tipo: "aviso", texto: "secreto" }] });
   await atender({ accion: "decir", codigo: a, texto: "x" }, { db, hoy, ia });
   assert.equal((await atender({ accion: "leer", codigo: a }, { db })).recuerdos.length, 1);
   assert.equal((await atender({ accion: "leer", codigo: b }, { db })).recuerdos.length, 0);
   await assert.rejects(atender({ accion: "leer", codigo: "A".repeat(20) }, { db }), /No encontré/);
+});
+
+test("un pendiente se marca hecho una sola vez", async () => {
+  const db = baseLocal();
+  const codigo = await sala(db);
+  const ia = responde({ accion: "guardar", recuerdos: [{ tipo: "pendiente", texto: "Cambiar el filtro" }] });
+  const { guardados } = await atender({ accion: "decir", codigo, texto: "x" }, { db, hoy, ia });
+  const hecho = () => atender({ accion: "hecho", codigo, id: guardados[0].id }, { db });
+  await hecho();
+  assert.equal((await atender({ accion: "leer", codigo }, { db })).recuerdos.length, 0);
+  await assert.rejects(hecho(), /ya no estaba/);
 });
 
 test("límite de 20 turnos por minuto", async () => {
