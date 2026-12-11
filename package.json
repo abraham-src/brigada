@@ -1,0 +1,13 @@
+{
+  "name": "jarvis-sala",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "local": "node local/servidor.js",
+    "pruebas": "node --test pruebas/logica.test.js pruebas/base.test.js"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
+  }
+}

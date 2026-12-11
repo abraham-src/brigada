@@ -1,0 +1,5 @@
+node_modules/
+local/datos.json*
+.env
+*.log
+supabase/.temp/
